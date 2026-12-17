@@ -25,6 +25,17 @@
 			qdel(loser) // Destroy() handles list cleanup + on_remove
 	return ..()
 
+/datum/status_effect/buff/altar_divine_favor
+	id = "altar_divine_favor"
+	alert_type = /atom/movable/screen/alert/status_effect/buff/altar_divine_favor
+	duration = 10 MINUTES
+	effectedstats = list(STATKEY_WIL = 1, STATKEY_LCK = 1)
+
+/atom/movable/screen/alert/status_effect/buff/altar_divine_favor
+	name = "Divine Favor"
+	desc = "The Ten have accepted my offering. I am blessed."
+	icon_state = "stressvg"
+
 
 /datum/status_effect/buff/drunk
 	id = "drunk"
@@ -1714,7 +1725,7 @@
 
 	var/protected_zone
 	var/obj/shield_origin
-	var/start_delay = 0.5 SECONDS
+	var/start_delay = 0.6 SECONDS
 	var/is_active = FALSE
 
 	mob_effect_dur = 9999 SECONDS	//It's a toggle, so we'll try to delete this manually when we can.
@@ -1877,7 +1888,9 @@
 	var/obj/IP = P
 	if(istype(P, /obj/projectile/bullet/reusable))
 		var/obj/projectile/bullet/reusable/RP = P	//This will ensure it gets dropped as an item first. Otherwise a non-reusable projectile will get poofed in a cloud of sparks.
-		IP = RP.handle_drop()
+		var/temp = RP.handle_drop()
+		if(temp)
+			IP = temp
 	if(check_zone(hit_zone) == protected_zone)
 		do_sparks(2, TRUE, get_turf(IP))
 		target.visible_message(span_warning("[target] blocks \the [IP]!"))

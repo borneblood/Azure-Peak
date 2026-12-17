@@ -344,12 +344,6 @@
 	sort_category = "Triumphs"
 
 // -7 TRI
-/datum/loadout_item/triumph_buttpack
-	name = "Belted Satchel"
-	path = /obj/item/storage/backpack/rogue/satchel/beltpack
-	triumph_cost = 7
-	sort_category = "Triumphs"
-
 /datum/loadout_item/triumph_lunchpouch
 	name = "Pouch of Luncheons"
 	path = /obj/item/storage/belt/rogue/pouch/triumphlunch
@@ -389,6 +383,12 @@
 /datum/loadout_item/triumph_plaquegoldenbeltfancy
 	name = "Belt of Plaque, Golden, Fancy"
 	path = /obj/item/storage/belt/rogue/leather/plaquegold/noble
+	triumph_cost = 7
+	sort_category = "Triumphs"
+
+/datum/loadout_item/flamboyant
+	name = "Flamboyant Hat"
+	path = /obj/item/clothing/head/roguetown/flamboyant
 	triumph_cost = 7
 	sort_category = "Triumphs"
 
@@ -661,6 +661,12 @@
 	triumph_cost = 3
 	sort_category = "Triumphs"
 
+/datum/loadout_item/triumph_tomekit_enduring
+	name = "Triumph Kit - The Enduring Codex"
+	path = /obj/item/enchantingkit/triumph_tomekit_enduring
+	triumph_cost = 3
+	sort_category = "Triumphs"
+
 
 //////////////////
 //	PERFUMES !	//
@@ -772,5 +778,11 @@
 /datum/loadout_item/orlestandalone
 	name = "Standalone Decoration, Orle"
 	path = /obj/item/clothing/head/roguetown/decoration/orle/donator_dyeable
+	triumph_cost = 3
+	sort_category = "Triumphs"
+
+/datum/loadout_item/finesash
+	name = "Fine Sash"
+	path = /obj/item/storage/belt/rogue/leather/sash
 	triumph_cost = 3
 	sort_category = "Triumphs"
