@@ -240,21 +240,17 @@ SUBSYSTEM_DEF(church_altar)
 		new /obj/effect/temp_visual/thunderstrike_actual(target_turf)
 		playsound(target_turf, 'sound/magic/lightning.ogg', 50)
 		user.emote("painscream") // PANTHEON BLAST!!!
-		user.adjustFireLoss(10) // astrata
-		user.adjustFireLoss(10) // noc
-		user.adjustFireLoss(10) // malum
-		user.adjustBruteLoss(10) // dendor
-		user.adjustBruteLoss(10) // ravox
-		user.adjustToxLoss(10) // pestra
-		user.adjustOxyLoss(10) // abyssor
-		user.adjustOxyLoss(10) // necra
-		user.adjustToxLoss(10) // eora
-		if(prob(50)) // xylix
+		user.adjustFireLoss(30) // Astrata, Noc, Malum fiyah
+		user.adjustBruteLoss(20) // Dendor, Ravox beatdown
+		user.adjustToxLoss(20) // Pestra, Eora organ rot
+		user.adjustOxyLoss(20) // Abyssor, Necra lung clench
+		if(prob(50)) // Xylix hee hoo
 			user.adjustBruteLoss(10)
 		else
 			user.adjustToxLoss(10)
 		reject_offering(offering, user)
 		return TRUE
+
 	if(HAS_TRAIT(offering, TRAIT_CHURCH_IMPORTED))
 		to_chat(user, span_warning("This item is already anointed by the Ten. A small force politely repels it from the altar, rejecting it."))
 		return TRUE
