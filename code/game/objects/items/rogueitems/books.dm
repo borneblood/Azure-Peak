@@ -211,46 +211,31 @@
 		if(m)
 			user.say(m)
 
+/obj/item/book/rogue/bibble
+	bless_faith = BLESS_FAITH_TENNITE
+	bless_office = "Bishop"
+
 /obj/item/book/rogue/bibble/attack(atom/M, mob/user)
-	if(user.mind?.assigned_role == "Bishop" && user.used_intent?.type == /datum/intent/bless && isliving(M))
-		if(!user.can_read(src))
-			to_chat(user, span_warning("I don't understand these scribbly black lines."))
-			return
-		var/mob/living/to_bless = M
-		to_bless.apply_status_effect(/datum/status_effect/buff/blessed)
-		to_bless.add_stress(/datum/stressevent/blessed)
-		user.visible_message(span_notice("[user] blesses [M]."))
-		playsound(user, 'sound/magic/bless.ogg', 100, FALSE)
-		return
+	return
+
+/obj/item/book/rogue/bibble/bless_ready(mob/living/user)
+	if(!user.can_read(src))
+		to_chat(user, span_warning("I don't understand these scribbly black lines."))
+		return FALSE
+	return TRUE
 
 /obj/item/book/rogue/bibble/afterattack(atom/target, mob/user, proximity_flag, click_parameters)
 	. = ..()
-	if(user.mind?.assigned_role == "Bishop" && isitem(target) && user.used_intent?.type == /datum/intent/bless)
-		if(istype(target, /obj/item/rogueweapon/huntingknife/idagger/steel/profane))
-			var/obj/item/rogueweapon/huntingknife/idagger/steel/profane/zevil_dagger = target
-			zevil_dagger.attempt_to_break(zevil_dagger, user, 1)
-			return
-		var/datum/component/silverbless/CP = target.GetComponent(/datum/component/silverbless)
-		if(!CP)
-			to_chat(user, span_info("\The [target] can not be blessed."))
-			return
-		else if(!CP.is_blessed && (CP.silver_type & SILVER_TENNITE))
-			playsound(user, 'sound/magic/censercharging.ogg', 100)
-			user.visible_message(span_info("[user] holds \the [src] over \the [target]..."))
-			if(do_after(user, 5 SECONDS, target = target))
-				CP.try_bless(BLESSING_TENNITE)
-				new /obj/effect/temp_visual/censer_dust(get_turf(target))
-			return
-		else
-			to_chat(user, span_info("It has already been blessed."))
-			return
+	if(proximity_flag && user.used_intent?.type == /datum/intent/bless)
+		perform_bless(target, user)
 
 /obj/item/book/rogue/bibble/get_mechanics_examine(mob/user)
 	. = ..()
-	. += span_info("Exclusive to the Bishop is the ability to anoint items and people, by left-clicking the chosen recipient.")
-	. += span_info("Anointing a silver weapon will bless it, greatly increasing the power of its critical hits and debuffs against sunderable opponents.")
-	. += span_info("Anointing a person will bless them, imparting a temporary bonus to their Fortune.")
-	. += span_info("Profane daggers can be destroyed by blessing them.")
+	if(!bless_faith)
+		return
+	. += span_info("Those of this book's creed with Expert miracles may anoint people with the 'BLESS' intent.")
+	if(bless_office)
+		. += span_info("The Bishop may also anoint people, bless silver weapons and destroy profane daggers.")
 
 
 
@@ -268,6 +253,10 @@
 	title = "psyble"
 	dat = "gott.json"
 	var/sect = "sect1"
+
+/obj/item/book/rogue/bibble/psy
+	bless_faith = null
+	bless_office = null
 
 /obj/item/book/rogue/bibble/psy/attack(mob/living/M, mob/user)
 	return
@@ -330,6 +319,10 @@
 	dat = "gott.json"
 	var/sect = "sect1"
 
+/obj/item/book/rogue/bibble/zizo
+	bless_faith = BLESS_FAITH_ASCENDANT
+	bless_office = null
+
 /obj/item/book/rogue/bibble/zizo/attack(mob/living/M, mob/user)
 	return
 
@@ -369,7 +362,7 @@
 
 /obj/item/book/rogue/bibble/zizo/Initialize(mapload)
 	. = ..()
-	AddComponent(/datum/component/cursed_item, TRAIT_CABAL, "TOME") //intended, sure-cut sign you worship Zizo. (Also to avoid unintended bug of bishop blessing people w/it.)
+	AddComponent(/datum/component/cursed_item, list(TRAIT_CABAL, TRAIT_DEPRAVED, TRAIT_FREEMAN, TRAIT_HORDE), "TOME") //intended, sure-cut sign you worship Zizo. (Also to avoid unintended bug of bishop blessing people w/it.)
 
 /obj/item/book/rogue/bibble/zizo/get_examine_highlight_status()
 	return (..() || list(EXAMINEHIGHLIGHT_HERESYSEVERITY_ALARMING, HERESYDESC_ZIZO_RELIC)) //black market good, very few and far between.

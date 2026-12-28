@@ -325,6 +325,11 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	var/church_relic_guarded = FALSE
 	var/obj/effect/dummy/lighting_obj/church_relic/church_relic_light
 
+	/// Which faith this item blesses for. Null means it cannot bless.
+	var/bless_faith
+	/// Role that may always bless with this item, weapons included.
+	var/bless_office
+
 /obj/item/Initialize(mapload)
 	. = ..()
 	if(mapload)

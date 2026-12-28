@@ -354,12 +354,23 @@ Inquisitorial armory down here
 	var/next_smoke
 	var/smoke_interval = 2 SECONDS
 
+/obj/item/flashlight/flare/torch/lantern/psycenser
+	bless_faith = BLESS_FAITH_PSYDON
+	bless_office = "Absolver"
+
+/obj/item/flashlight/flare/torch/lantern/psycenser/bless_ready(mob/living/user)
+	return on
+
+/obj/item/flashlight/flare/torch/lantern/psycenser/bless_refusal(mob/living/user)
+	to_chat(user, span_warning("The Golgatha feels... heavier than it should. Why? Why would I do this? Did He not suffer enough?"))
+	user.emote("cry")
+
 /obj/item/flashlight/flare/torch/lantern/psycenser/examine(mob/user)
 	. = ..()
 	if(fuel > 0)
 		. += span_info("Activate in your hand to open it.")
-		. += span_info("When opened, the 'BLESS' intent can be used to anoint Psydonic silver weaponry. Blessing a Psydonic silver weapon greatly enhances the power of its critical hits and debuffs against sunderable opponents.")
-		. += span_info("Blessing someone else, who happens to be a worshipper of Psydon, will temporarily buff them with increased Willpower, Constitution, and Fortune.")
+		. += span_info("When opened, the Absolver, or a Psydonite with Expert miracles, can use the 'BLESS' intent to anoint people. Psydonites gain increased Willpower, Constitution, and Fortune.")
+		. += span_info("Only the Absolver can anoint Psydonic silver weaponry with it.")
 		. += span_warning("If the 'SMASH' intent is used while it's opened, the residing shard will violently explode with unimaginable force.")
 	if(fuel <= 0)
 		. += span_info("It is gone.")
@@ -445,50 +456,8 @@ Inquisitorial armory down here
 				H.add_stress(/datum/stressevent/syoncalamity)
 		for(var/mob/living/carbon/human/H in range(1, get_turf(src)))
 			H.gib()
-	if(isitem(A) && on && user.used_intent.type == /datum/intent/bless)
-		// hey guys its me again profane dagger bc i cant figure out a better way to do this!! ANOTHER SMARTER DEV PLS REPLACE THIS SNOWFLAKE SHIT
-		if(istype(A, /obj/item/rogueweapon/huntingknife/idagger/steel/profane))
-			if(user.mind?.assigned_role == "Absolver")
-				var/obj/item/rogueweapon/huntingknife/idagger/steel/profane/zevil_dagger = A
-				zevil_dagger.attempt_to_break(zevil_dagger, user, 2)
-				return
-			else
-				to_chat(user, span_warning("Only an ABSOLVER can use Golgatha to free the souls within this dagger!"))
-		var/datum/component/silverbless/CP = A.GetComponent(/datum/component/silverbless)
-		if(CP)
-			if(!CP.is_blessed && (CP.silver_type & SILVER_PSYDONIAN))
-				playsound(user, 'sound/magic/censercharging.ogg', 100)
-				user.visible_message(span_info("[user] holds \the [src] over \the [A].."))
-				if(do_after(user, 50, target = A))
-					CP.try_bless(BLESSING_PSYDONIAN)
-					new /obj/effect/temp_visual/censer_dust(get_turf(A))
-			else
-				to_chat(user, span_info("It has already been blessed."))
-
-	if(ishuman(A) && on && (user.used_intent.type == /datum/intent/bless))
-		var/mob/living/carbon/human/H = A
-		if(user.mind?.assigned_role != "Absolver")
-			to_chat(user, span_warning("The Golgatha feels... heavier than it should. Why? Why would I do this? Did He not suffer enough?"))
-			user.emote("cry")
-			return
-		if(!H.has_status_effect(/datum/status_effect/buff/censerbuff) || !H.has_stress_event(/datum/stressevent/psycenser))
-			playsound(user, 'sound/magic/censercharging.ogg', 100)
-			user.visible_message(span_info("[user] holds \the [src] over \the [A].."))
-			if(do_after(user, 50, target = A))
-				if((H.patron?.type in OLD_GOD_PATRON))
-					to_chat(H, span_hypnophrase("The fragrance of SYON's shard invigorates you!"))
-					H.apply_status_effect(/datum/status_effect/buff/censerbuff)
-					H.add_stress(/datum/stressevent/psycenser)
-				else if((H.patron?.type in ALL_DIVINE_PATRONS))
-					to_chat(H, span_hypnophrase("The fragrance of SYON's shard comforts you, providing a moment of clarity..."))
-					H.add_stress(/datum/stressevent/psycenser_neutral)
-				else
-					to_chat(H, span_hypnophrase("The fragrance of SYON's shard provokes a moment of clarity..."))
-					H.add_stress(/datum/stressevent/psycenser_evil)
-				playsound(H, 'sound/magic/holyshield.ogg', 100)
-				new /obj/effect/temp_visual/censer_dust(get_turf(H))
-		else
-			to_chat(user, span_warning("They've already been blessed."))
+	if(proximity && user.used_intent?.type == /datum/intent/bless)
+		perform_bless(A, user)
 
 /datum/intent/bless
 	name = "bless"
@@ -1803,18 +1772,16 @@ GLOBAL_LIST_INIT(inquisition_used_ids, list())
 	item_state = "litany"
 	possible_item_intents = list(/datum/intent/bless)
 
+/obj/item/inqarticles/litany
+	bless_faith = BLESS_FAITH_PSYDON
+
+/obj/item/inqarticles/litany/can_bless_arms(mob/living/user)
+	return TRUE
+
 /obj/item/inqarticles/litany/afterattack(atom/movable/A, mob/user, proximity)
 	. = ..()
-	if(isitem(A) && user.used_intent.type == /datum/intent/bless)
-		var/datum/component/silverbless/CP = A.GetComponent(/datum/component/silverbless)
-		if(CP)
-			if(!CP.is_blessed && (CP.silver_type & SILVER_PSYDONIAN))
-				playsound(user, 'sound/magic/censercharging.ogg', 100)
-				user.visible_message(span_info("[user] holds \the [src] over \the [A].."))
-				if(do_after(user, 50, target = A))
-					CP.try_bless(BLESSING_PSYDONIAN)
-					user.visible_message(span_blue("[user] finishes their rite, anointing \the [A] with \the [src]!"))
-					new /obj/effect/temp_visual/censer_dust(get_turf(A))
-					qdel(src) //Deletes itself upon blessing a single weapon.
-			else
-				to_chat(user, span_info("It has already been blessed."))
+	if(!proximity || !isitem(A) || user.used_intent?.type != /datum/intent/bless)
+		return
+	if(bless_item(A, user))
+		user.visible_message(span_blue("[user] finishes their rite, anointing \the [A] with \the [src]!"))
+		qdel(src)

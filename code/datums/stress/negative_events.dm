@@ -614,3 +614,27 @@
 	timer = 5 MINUTES
 	stressadd = 1
 	desc = list(span_artery("Even I found no satisfaction in striking someone so meek."), span_artery("They denied me the thrill of a real fight."), span_artery("Their refusal to resist leaves a bitter taste."), span_artery("There was no struggle... only acceptance. That's insane."), span_artery("I expected fear, hatred, anything... but not acceptance."), span_artery("A defenseless victim is hardly worth remembering, yet the thought lingers."), span_artery("Why won't the image of their helplessness leave my mind?"))
+
+/// Ascendant blessing on a Tennite: temptation
+/datum/stressevent/blessed_temptation
+	timer = 15 MINUTES
+	stressadd = 1
+	desc = list(
+		span_purple("Their gods were people once, and they rose. Why should I only ever kneel?"),
+		span_purple("If mortals can climb to godhood, what has all my obedience been for?"),
+		span_purple("Something that once knew my weakness offers to take it from me. It would be so easy to say yes."),
+		span_purple("I could be more than I am. Why does the Ten's dogma forbid me to even wonder?"),
+		span_purple("For a moment I wanted what they offered. Am I as faithful as I claim?")
+	)
+
+/// Ascendant blessing on a Psydonite: pure, unaltered heresy
+/datum/stressevent/blessed_heresy
+	timer = 15 MINUTES
+	stressadd = 4
+	desc = list(
+		span_boldred("HERESY. Their filth has touched me, and I cannot scrape it from my soul."),
+		span_boldred("They would have me climb over His corpse. ENDURE. ENDURE. ENDURE."),
+		span_boldred("A mortal wearing godhood dares to bless me? This is the rot He died to hold back."),
+		span_boldred("I feel it offering to make me more than human. It is an abomination."),
+		span_boldred("My purity is stained. What penance could ever wash this away?")
+	)

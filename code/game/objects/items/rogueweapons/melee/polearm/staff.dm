@@ -98,80 +98,21 @@
 	icon_state = "icarus"
 	aura_color = "#ffed9f"
 
+/obj/item/rogueweapon/woodstaff/aries
+	bless_faith = BLESS_FAITH_TENNITE
+	bless_office = "Bishop"
+
+/obj/item/rogueweapon/woodstaff/aries/bless_refusal(mob/living/user)
+	to_chat(user, span_warning("The staff sizzles against my hand!"))
+	user.emote("pain")
+
 /obj/item/rogueweapon/woodstaff/aries/afterattack(atom/movable/A, mob/user, proximity)
 	. = ..()
-
-	if(user.mind?.assigned_role != "Bishop")
-		to_chat(user, span_warning("The staff sizzles against my hand!"))
-		user.emote("pain")
+	if(!can_bless(user))
+		bless_refusal(user)
 		return
-
-	if(user.used_intent?.type != /datum/intent/bless)
-		return
-
-	// people
-	if(ishuman(A))
-		var/mob/living/carbon/human/H = A
-
-		if(H.has_status_effect(/datum/status_effect/buff/blessed) || H.has_stress_event(/datum/stressevent/blessed_evil) || H.has_stress_event(/datum/stressevent/blessed_neutral))
-			to_chat(user, span_warning("[H] has already been blessed."))
-			return
-
-		playsound(user, 'sound/magic/censercharging.ogg', 100)
-		user.visible_message(span_info("[user] holds \the [src] over \the [H], offering a solemn blessing..."))
-
-		if(!do_after(user, 50, target = H))
-			return
-
-		if(H.patron?.type in ALL_INHUMEN_PATRONS)
-			to_chat(H, span_boldred("You feel the Ten's blessings weigh upon your soul."))
-			H.add_stress(/datum/stressevent/blessed_evil)
-		else if(H.patron?.type in OLD_GOD_PATRON)
-			to_chat(H, span_hypnophrase("You feel the Ten's blessings reluctantly settle upon your soul."))
-			H.add_stress(/datum/stressevent/blessed_neutral)
-		else
-			to_chat(H, span_hypnophrase("You feel the Ten's blessings settle upon your soul."))
-			H.apply_status_effect(/datum/status_effect/buff/blessed)
-			H.add_stress(/datum/stressevent/blessed)
-
-		playsound(H, 'sound/magic/bless.ogg', 100)
-		new /obj/effect/temp_visual/censer_dust(get_turf(H))
-		user.visible_message(span_blue("[user] blesses [H]."))
-		return
-
-	// silver items
-	if(isitem(A))
-		var/obj/item/I = A
-
-		// haha hey guys its me profane dagger im just gonna sneak on in here!
-		if(istype(I, /obj/item/rogueweapon/huntingknife/idagger/steel/profane))
-			var/obj/item/rogueweapon/huntingknife/idagger/steel/profane/zevil_dagger = I
-			zevil_dagger.attempt_to_break(zevil_dagger, user, 1)
-			return
-
-		var/datum/component/silverbless/CP = I.GetComponent(/datum/component/silverbless)
-
-		if(!CP)
-			to_chat(user, span_info("\The [I] cannot be blessed."))
-			return
-
-		if(CP.is_blessed)
-			to_chat(user, span_info("It has already been blessed."))
-			return
-
-		if(!(CP.silver_type & SILVER_TENNITE))
-			to_chat(user, span_info("\The [I] cannot receive Tennite blessings."))
-			return
-
-		playsound(user, 'sound/magic/censercharging.ogg', 100)
-		user.visible_message(span_info("[user] holds \the [src] over \the [I]..."))
-
-		if(!do_after(user, 5 SECONDS, target = I))
-			return
-
-		CP.try_bless(BLESSING_TENNITE)
-		new /obj/effect/temp_visual/censer_dust(get_turf(I))
-		return
+	if(proximity && user.used_intent?.type == /datum/intent/bless)
+		perform_bless(A, user)
 
 /obj/item/rogueweapon/woodstaff/aries/getonmobprop(tag)
 	. = ..()

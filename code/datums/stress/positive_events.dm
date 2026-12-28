@@ -591,3 +591,16 @@
 	timer = 15 MINUTES
 	stressadd = -2
 	desc = span_green("I feel a presence scarcely watching over me. Ah, blessed be the Ten Saints and their guidance! They, too, will me to ENDURE!")
+
+/datum/stressevent/blessed_ascendant
+	timer = 60 MINUTES
+	stressadd = -2
+	desc = list(
+		span_purple("I feel the Four's favour. They were mortal once, and they rose. So shall I."),
+		span_purple("I feel the Four's favour. Flesh is only where we begin, not where we must end."),
+		span_purple("I feel the Four's favour. PSYDON abandoned us, yet we did not stop climbing."),
+		span_purple("I feel the Four's favour. My gods know hunger, fear and pain. They understand me."),
+		span_purple("I feel the Four's favour. No limit set upon humanity is beyond breaking."),
+		span_purple("I feel the Four's favour. Let others kneel and wait. I will become more."),
+		span_purple("I feel the Four's favour. They reached back to lift me. Our path is the righteous one.")
+	)
